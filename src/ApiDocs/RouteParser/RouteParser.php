@@ -128,10 +128,18 @@ final readonly class RouteParser {
 
         $parameters = array_values($parameters);
 
+        $pattern = collection($expressions)
+            ->map(
+                static fn (string|array $segment) => is_array($segment)
+                    ? sprintf("{%s}", array_first($segment))
+                    : $segment,
+            )
+            ->toString();
+
         foreach (Operation::fromRoute($route) as $operation) {
             $specification->add(
                 new OA\Operation(
-                    path: $route->getPattern(),
+                    path: $pattern,
                     method: $operation->method,
                     operationId: $operation->id,
                     description: $description,
