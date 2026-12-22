@@ -78,11 +78,18 @@ final class ArrayAccessor {
             function ($value, $key) {
                 try {
                     return StringValue::of($value)->toString();
-                } catch (StringValueException $e) {
+                } catch (StringValueException) {
                     $this->throw("Value at $key is not a string");
                 }
             },
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function listString(): array {
+        return array_values($this->allString());
     }
 
     /**
@@ -94,11 +101,18 @@ final class ArrayAccessor {
             function ($value, $key) {
                 try {
                     return StringValue::of($value)->toInt();
-                } catch (StringValueException $e) {
+                } catch (StringValueException) {
                     $this->throw("Value at $key is not an int");
                 }
             },
         );
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function listInt(): array {
+        return array_values($this->allInt());
     }
 
     /**
@@ -110,11 +124,18 @@ final class ArrayAccessor {
             function ($value, $key) {
                 try {
                     return StringValue::of($value)->toFloat();
-                } catch (StringValueException $e) {
+                } catch (StringValueException) {
                     $this->throw("Value at $key is not a float");
                 }
             },
         );
+    }
+
+    /**
+     * @return list<float>
+     */
+    public function listFloat(): array {
+        return array_values($this->allFloat());
     }
 
     /**
@@ -126,11 +147,18 @@ final class ArrayAccessor {
             function ($value, $key) {
                 try {
                     return StringValue::of($value)->toBool();
-                } catch (StringValueException $e) {
+                } catch (StringValueException) {
                     $this->throw("Value at $key is not a boolean");
                 }
             },
         );
+    }
+
+    /**
+     * @return list<bool>
+     */
+    public function listBool(): array {
+        return array_values($this->allBool());
     }
 
     public function string(string $name, string $default = ''): string {
@@ -156,7 +184,7 @@ final class ArrayAccessor {
 
         try {
             return StringValue::of($raw)->toString();
-        } catch (StringValueException $e) {
+        } catch (StringValueException) {
             $this->throw("Required field named $name is not a string");
         }
     }
@@ -184,7 +212,7 @@ final class ArrayAccessor {
 
         try {
             return StringValue::of($raw)->toInt();
-        } catch (StringValueException $e) {
+        } catch (StringValueException) {
             $this->throw("Required field named $name is not an int");
         }
     }
@@ -212,7 +240,7 @@ final class ArrayAccessor {
 
         try {
             return StringValue::of($raw)->toFloat();
-        } catch (StringValueException $e) {
+        } catch (StringValueException) {
             $this->throw("Required field named $name is not a float");
         }
     }
@@ -240,7 +268,7 @@ final class ArrayAccessor {
 
         try {
             return StringValue::of($raw)->toBool();
-        } catch (StringValueException $e) {
+        } catch (StringValueException) {
             $this->throw("Required field named $name is not a boolean");
         }
     }

@@ -1,0 +1,153 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "WonderNetwork",
+        "version": "1.2.3"
+    },
+    "servers": [
+        {
+            "url": "https://example.com"
+        }
+    ],
+    "paths": {
+        "/api/resource/{type}": {
+            "post": {
+                "tags": [
+                    "alpha"
+                ],
+                "description": "Takes payload to create resource",
+                "operationId": "Post Api Resource Type",
+                "parameters": [
+                    {
+                        "name": "alpha",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "bravo",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "standard",
+                                "extended"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResourceInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Resource created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResourceOutput"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "api": []
+                    }
+                ]
+            }
+        },
+        "/api/resource": {
+            "get": {
+                "tags": [
+                    "WonderNetwork"
+                ],
+                "description": "",
+                "operationId": "Get Api Resource",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "api": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ResourceInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ResourceType"
+                    }
+                },
+                "required": [
+                    "name",
+                    "type"
+                ]
+            },
+            "ResourceOutput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "ResourceType": {
+                "type": "string",
+                "enum": [
+                    "standard",
+                    "extended"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "api": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "WonderNetwork"
+        },
+        {
+            "name": "alpha",
+            "description": "alpha"
+        }
+    ]
+}
