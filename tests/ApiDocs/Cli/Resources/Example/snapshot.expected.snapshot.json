@@ -68,7 +68,9 @@
                 },
                 "security": [
                     {
-                        "api": []
+                        "api": [
+                            "bravo"
+                        ]
                     }
                 ]
             }

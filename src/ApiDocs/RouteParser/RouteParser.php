@@ -7,6 +7,7 @@ namespace WonderNetwork\SlimKernel\ApiDocs\RouteParser;
 use FastRoute\RouteParser\Std;
 use OpenApi\Builder;
 use OpenApi\Spec as OA;
+use OpenApi\Spec\Security\Requirement as Security;
 use OpenApi\Specification;
 use OpenApi\Utils\Pipeline;
 use Psr\Log\LoggerInterface;
@@ -16,17 +17,13 @@ use RuntimeException;
 use Slim\Interfaces\RouteInterface;
 use WonderNetwork\SlimKernel\ApiDocs\Attributes\SkipDocumentation;
 use WonderNetwork\SlimKernel\ApiDocs\RouteParser\Parameters\ParameterFactory;
-use WonderNetwork\SlimKernel\ApiDocs\RouteParser\PathItemOrder\PathItemOrderExtractor;
-use WonderNetwork\SlimKernel\ApiDocs\VendorProperty;
 use function WonderNetwork\SlimKernel\Collection\collection;
 use function WonderNetwork\SlimKernel\Collection\filter;
 
 final readonly class RouteParser {
-    private OA\Security\Requirement $security;
+    private Security $security;
     private RequestBodyFactory $requestBodyFactory;
-    private ControllerDescriptionExtractor $controllerDescriptionExtractor;
-    private ControllerTagsExtractor $controllerTagsExtractor;
-    private PathItemOrderExtractor $pathItemOrderExtractor;
+    private ControllerPathItemExtractor $controllerPathItemExtractor;
     private EnumParameterValueResolver $enumParameterValueResolver;
 
     public function __construct(
@@ -35,11 +32,9 @@ final readonly class RouteParser {
         string $securityScheme,
         private bool $obeySkipDocumentation,
     ) {
-        $this->security = new OA\Security\Requirement(scheme: $securityScheme);
+        $this->security = new Security(scheme: $securityScheme);
         $this->requestBodyFactory = new RequestBodyFactory();
-        $this->controllerDescriptionExtractor = new ControllerDescriptionExtractor();
-        $this->controllerTagsExtractor = new ControllerTagsExtractor();
-        $this->pathItemOrderExtractor = new PathItemOrderExtractor();
+        $this->controllerPathItemExtractor = new ControllerPathItemExtractor();
         $this->enumParameterValueResolver = new EnumParameterValueResolver();
     }
 
@@ -98,10 +93,7 @@ final readonly class RouteParser {
             throw new UndocumentedResponsesException("No responses found for $callable");
         }
 
-        $description = $this->controllerDescriptionExtractor->getDescription($ref);
-        $tags = $this->controllerTagsExtractor->getTags($ref, $this->title);
-        $order = $this->pathItemOrderExtractor->getOrder($ref);
-
+        $pathItem = $this->controllerPathItemExtractor->getPathItem($ref);
         $requestBody = $this->requestBodyFactory->create($invoke);
         $queryParams = filter($invoke->getParameters(), HasPayloadAttribute::query());
 
@@ -136,19 +128,28 @@ final readonly class RouteParser {
             )
             ->toString();
 
+        $security = array_reduce(
+            $pathItem->security ?? [],
+            static fn (Security $aggregate, Security $security) => new Security(
+                scheme: $aggregate->scheme ?? $security->scheme,
+                scopes: $aggregate->scopes ?? $security->scopes,
+            ),
+            $this->security,
+        );
+
         foreach (Operation::fromRoute($route) as $operation) {
             $specification->add(
                 new OA\Operation(
                     path: $pattern,
                     method: $operation->method,
                     operationId: $operation->id,
-                    description: $description,
-                    tags: $tags,
+                    description: $pathItem->description ?? "",
+                    tags: $pathItem->tags ?? [$this->title],
                     parameters: $parameters,
                     requestBody: $requestBody,
                     responses: $responses,
-                    security: [$this->security],
-                    x: [VendorProperty::Order->value => $order],
+                    security: [$security],
+                    x: $pathItem->x,
                 ),
             );
         }
