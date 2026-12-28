@@ -11,7 +11,7 @@ use function WonderNetwork\SlimKernel\Collection\collection;
 
 final readonly class ControllerPathItemExtractor {
     /**
-     * @param ReflectionClass<object> $ref
+     * @param ReflectionClass<covariant object> $ref
      */
     public function getPathItem(ReflectionClass $ref): OA\PathItem {
         /** @var OA\PathItem[] $pathItems */
