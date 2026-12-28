@@ -46,6 +46,20 @@ final readonly class WithSpecificationBundle implements WithSpecification {
         return new self($handlers);
     }
 
+    public function replace(string $handlerClass, WithSpecification $handler): self {
+        $handlers = $this->handlers;
+
+        $index = array_find_key($handlers, static fn ($handler) => $handler instanceof $handlerClass);
+
+        if (null === $index) {
+            throw new RuntimeException("There is no handler implementing $handlerClass");
+        }
+
+        array_splice($handlers, $index, 1, [$handler]);
+
+        return new self($handlers);
+    }
+
     public function prepend(WithSpecification $handler): self {
         return new self([$handler, ...$this->handlers]);
     }

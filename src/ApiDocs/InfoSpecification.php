@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace WonderNetwork\SlimKernel\ApiDocs;
 
-use OpenApi\Spec as OAS;
+use OpenApi\Spec as OA;
 use OpenApi\Specification;
 
 final readonly class InfoSpecification implements WithSpecification {
@@ -16,7 +16,7 @@ final readonly class InfoSpecification implements WithSpecification {
 
     public function __invoke(Specification $specification): void {
         $specification->add(
-            new OAS\Info(
+            new OA\Info(
                 title: $this->title,
                 version: $this->version,
             ),

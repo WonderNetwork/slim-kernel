@@ -13,6 +13,7 @@ use WonderNetwork\SlimKernel\Http\Serializer\PayloadSource;
     OA\PathItem(
         description: "Takes payload to create resource",
         tags: ['alpha'],
+        security: [new OA\Security\Requirement(scopes: ['bravo'])],
         x: [VendorProperty::Order->value => 100],
     ),
     OA\Response(

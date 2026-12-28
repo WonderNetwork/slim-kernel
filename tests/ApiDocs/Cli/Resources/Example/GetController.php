@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace WonderNetwork\SlimKernel\ApiDocs\Cli\Resources\Example;
 
 use OpenApi\Spec as OA;
-use WonderNetwork\SlimKernel\ApiDocs\VendorProperty;
 
 #[
-    OA\PathItem(x: [VendorProperty::Order->value => 150]),
+    CustomApi,
     OA\Response(
         response: 200,
         description: '',

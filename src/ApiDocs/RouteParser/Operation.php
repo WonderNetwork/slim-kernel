@@ -23,7 +23,7 @@ final readonly class Operation {
 
             if (null === $operationId) {
                 $operationId = ucfirst(strtolower($method)).ucwords(
-                    rtrim((string) preg_replace('/[^a-z]+/', ' ', $route->getPattern())),
+                    rtrim((string) preg_replace('/[^a-z0-9]+/', ' ', $route->getPattern())),
                 );
             }
 
