@@ -7,7 +7,7 @@ namespace WonderNetwork\SlimKernel\ApiDocs\RouteParser;
 use OpenApi\Spec as OA;
 use ReflectionAttribute;
 use ReflectionClass;
-use function WonderNetwork\SlimKernel\Collection\map;
+use function WonderNetwork\SlimKernel\Collection\collection;
 
 final readonly class ControllerPathItemExtractor {
     /**
@@ -15,10 +15,14 @@ final readonly class ControllerPathItemExtractor {
      */
     public function getPathItem(ReflectionClass $ref): OA\PathItem {
         /** @var OA\PathItem[] $pathItems */
-        $pathItems = map(
-            $ref->getAttributes(OA\PathItem::class),
-            static fn (ReflectionAttribute $attribute) => $attribute->newInstance(),
-        );
+        $pathItems = collection($ref->getAttributes())
+            ->filter(static fn (ReflectionAttribute $attribute) => is_a(
+                object_or_class: $attribute->getName(),
+                class: OA\PathItem::class,
+                allow_string: true,
+            ))
+            ->map(static fn (ReflectionAttribute $attribute) => $attribute->newInstance())
+            ->toArray();
 
         return array_first($pathItems) ?? new OA\PathItem();
     }

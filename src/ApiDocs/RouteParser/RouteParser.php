@@ -143,6 +143,7 @@ final readonly class RouteParser {
                     path: $pattern,
                     method: $operation->method,
                     operationId: $operation->id,
+                    summary: $pathItem->summary ?? null,
                     description: $pathItem->description ?? "",
                     tags: $pathItem->tags ?? [$this->title],
                     parameters: $parameters,
