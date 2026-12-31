@@ -46,10 +46,10 @@ final readonly class EventSubscribersCollection implements ServiceFactory {
                     $dispatcher->addListener($eventName, $factory->create($params));
                 } elseif (isset($params['method'])) {
                     /** @var array{method:string, priority?:int} $params */
-                    $dispatcher->addListener($eventName, [$subscriber, $params['method']], $params['priority'] ?? 0);
+                    $dispatcher->addListener($eventName, $factory->create($params['method']), $params['priority'] ?? 0);
                 } elseif (is_string($params[0])) {
                     /** @var array{0: string, 1?:int} $params */
-                    $dispatcher->addListener($eventName, [$subscriber, $params[0]], $params[1] ?? 0);
+                    $dispatcher->addListener($eventName, $factory->create($params[0]), $params[1] ?? 0);
                 } else {
                     foreach ($params as $listener) {
                         if (is_string($listener)) {
